@@ -36,36 +36,46 @@ class SwipeManager {
     if (haAppLayoutDomNode != null) {
       Logger.logd(LOG_TAG, "Initializing SwipeManger...");
 
+      // Every listener runs in the capture phase, so that a descendant that stops the propagation
+      // of a pointer event can't hide part of a gesture. Home Assistant itself does so: an
+      // entities row that holds a control stops `touchend` at its slot. The swipe exceptions are
+      // therefore the only way to keep an element out of the navigation.
+
       haAppLayoutDomNode.addEventListener(
         "touchstart",
         (event) => { this.#handlePointerStart(event); },
-        { signal: this.#pointerEventsAbortController.signal, passive: true }
+        { signal: this.#pointerEventsAbortController.signal, passive: true, capture: true }
       );
       haAppLayoutDomNode.addEventListener(
         "touchmove",
         (event) => { this.#handlePointerMove(event); },
-        { signal: this.#pointerEventsAbortController.signal, passive: false }
+        { signal: this.#pointerEventsAbortController.signal, passive: false, capture: true }
       );
       haAppLayoutDomNode.addEventListener(
         "touchend",
         () => { this.#handlePointerEnd(); },
-        { signal: this.#pointerEventsAbortController.signal, passive: true }
+        { signal: this.#pointerEventsAbortController.signal, passive: true, capture: true }
+      );
+      haAppLayoutDomNode.addEventListener(
+        "touchcancel",
+        () => { this.#handlePointerCancel(); },
+        { signal: this.#pointerEventsAbortController.signal, passive: true, capture: true }
       );
       haAppLayoutDomNode.addEventListener(
         "mousedown",
         (event) => { this.#handlePointerStart(event); },
-        { signal: this.#pointerEventsAbortController.signal, passive: true }
+        { signal: this.#pointerEventsAbortController.signal, passive: true, capture: true }
       );
       if (ConfigManager.getCurrentConfig().getEnableMouseSwipe()) {
         haAppLayoutDomNode.addEventListener(
           "mousemove",
           (event) => { this.#handlePointerMove(event); },
-          { signal: this.#pointerEventsAbortController.signal, passive: false }
+          { signal: this.#pointerEventsAbortController.signal, passive: false, capture: true }
         );
         haAppLayoutDomNode.addEventListener(
           "mouseup",
           () => { this.#handlePointerEnd(); },
-          { signal: this.#pointerEventsAbortController.signal, passive: true }
+          { signal: this.#pointerEventsAbortController.signal, passive: true, capture: true }
         );
       }
     }
@@ -110,7 +120,21 @@ class SwipeManager {
     }
   }
 
+  static #resetGestureState() {
+    this.#xDown = this.#yDown = this.#xDiff = this.#yDiff = null;
+    this.#blockedHorizontalLog = this.#blockedVerticalLog = null;
+  }
+
+  static #handlePointerCancel() {
+    Logger.logd(LOG_TAG, "Ignoring touch: cancelled by the browser.");
+    this.#resetGestureState();
+  }
+
   static #handlePointerStart(event: TouchEvent | MouseEvent) {
+    // The previous gesture may never have reached #handlePointerEnd: a mouse button can be
+    // released outside of the listening element. Start from a clean slate so that its leftover
+    // coordinates can't turn this gesture into a spurious navigation.
+    this.#resetGestureState();
 
     let interactionType;
     if (window.TouchEvent != null && event instanceof TouchEvent) {
@@ -138,19 +162,26 @@ class SwipeManager {
     }
 
     if (window.TouchEvent != null && event instanceof TouchEvent && event.touches.length > 1) {
-      this.#xDown = null;
-      this.#yDown = null;
       Logger.logd(LOG_TAG, `Ignoring ${interactionType}: multiple touchpoints detected.`);
       return; // Ignore swipe: Multitouch detected
     } else if (event instanceof MouseEvent && !ConfigManager.getCurrentConfig().getEnableMouseSwipe()) {
-      this.#xDown = null;
-      this.#yDown = null;
       Logger.logd(LOG_TAG, `Ignoring ${interactionType}: swiping via mouse is disabled.`);
       return;
     }
 
-    this.#blockedHorizontalLog = null;
-    this.#blockedVerticalLog = null;
+    const edgeMargin = ConfigManager.getCurrentConfig().getEdgeMargin();
+    if (edgeMargin > 0) {
+      let startX: number | null = null;
+      if (window.TouchEvent != null && event instanceof TouchEvent) {
+        startX = event.touches[0].clientX;
+      } else if (event instanceof MouseEvent) {
+        startX = event.clientX;
+      }
+      if (startX != null && (startX < edgeMargin || startX > window.innerWidth - edgeMargin)) {
+        Logger.logd(LOG_TAG, `Ignoring ${interactionType}: started within ${edgeMargin}px of the screen edge.`);
+        return; // Ignore swipe: leave edge gestures (e.g. opening the sidebar) to the browser and Home Assistant
+      }
+    }
 
     const path = event.composedPath();
     if (typeof path == "object") {
@@ -207,7 +238,7 @@ class SwipeManager {
   }
 
   static #handlePointerMove(event: TouchEvent | MouseEvent) {
-    if (this.#xDown && this.#yDown) {
+    if (this.#xDown != null && this.#yDown != null) {
       if (window.TouchEvent != null && event instanceof TouchEvent) {
         this.#xDiff = this.#xDown - event.touches[0].clientX;
         this.#yDiff = this.#yDown - event.touches[0].clientY;
@@ -274,7 +305,7 @@ class SwipeManager {
         throw new Error(`Unhandled case: ${exhaustiveCheck}`);
       }
     }
-    this.#xDown = this.#yDown = this.#xDiff = this.#yDiff = null;
+    this.#resetGestureState();
   }
 
   static #getNextViewName(directionLeft: boolean): string | null {

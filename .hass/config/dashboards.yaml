@@ -1,5 +1,3 @@
-  mode: storage
-
   dashboards:
     # Order dashboards alphabetically
 
@@ -44,6 +42,13 @@
       icon: mdi:gesture-swipe
       show_in_sidebar: true
       filename: ./dashboards/default-values-with-logger.yaml
+
+    edge-margin:
+      mode: yaml
+      title: Edge margin
+      icon: mdi:border-left-variant
+      show_in_sidebar: true
+      filename: ./dashboards/edge-margin.yaml
 
     enable-false:
       mode: yaml
@@ -94,6 +99,13 @@
       show_in_sidebar: true
       filename: ./dashboards/one-scrollbar.yaml
 
+    one-scrubber:
+      mode: yaml
+      title: One scrubber
+      icon: mdi:palette
+      show_in_sidebar: true
+      filename: ./dashboards/one-scrubber.yaml
+
     one-slider:
       mode: yaml
       title: One slider
@@ -101,33 +113,19 @@
       show_in_sidebar: true
       filename: ./dashboards/one-slider.yaml
 
-    subview-skip:
-      mode: yaml
-      title: Subview skip
-      icon: mdi:subdirectory-arrow-right
-      show_in_sidebar: true
-      filename: ./dashboards/subview-skip.yaml
-
-    subview-noskip:
-      mode: yaml
-      title: Subview no skip
-      icon: mdi:subdirectory-arrow-right
-      show_in_sidebar: true
-      filename: ./dashboards/subview-noskip.yaml
-
-    subview-noswipe:
-      mode: yaml
-      title: Subview no swipe
-      icon: mdi:subdirectory-arrow-right
-      show_in_sidebar: true
-      filename: ./dashboards/subview-noswipe.yaml
-
     one-tile:
       mode: yaml
       title: One tile
       icon: mdi:lightbulb
       show_in_sidebar: true
       filename: ./dashboards/one-tile.yaml
+
+    one-weather-forecast:
+      mode: yaml
+      title: One weather forecast
+      icon: mdi:weather-partly-cloudy
+      show_in_sidebar: true
+      filename: ./dashboards/one-weather-forecast.yaml
 
     scroll-dependent:
       mode: yaml
@@ -150,6 +148,13 @@
       show_in_sidebar: true
       filename: ./dashboards/skip-one-tab.yaml
 
+    skip-tabs:
+      mode: yaml
+      title: Skip tabs
+      icon: mdi:transit-skip
+      show_in_sidebar: true
+      filename: ./dashboards/skip-tabs.yaml
+
     skip-tabs-no-wrap:
       mode: yaml
       title: Skip tabs no wrap
@@ -157,12 +162,33 @@
       show_in_sidebar: true
       filename: ./dashboards/skip-tabs-no-wrap.yaml
 
-    skip-tabs:
+    stopped-pointer-events:
       mode: yaml
-      title: Skip tabs
-      icon: mdi:transit-skip
+      title: Stopped pointer events
+      icon: mdi:hand-back-left-off
       show_in_sidebar: true
-      filename: ./dashboards/skip-tabs.yaml
+      filename: ./dashboards/stopped-pointer-events.yaml
+
+    subview-noskip:
+      mode: yaml
+      title: Subview no skip
+      icon: mdi:subdirectory-arrow-right
+      show_in_sidebar: true
+      filename: ./dashboards/subview-noskip.yaml
+
+    subview-noswipe:
+      mode: yaml
+      title: Subview no swipe
+      icon: mdi:subdirectory-arrow-right
+      show_in_sidebar: true
+      filename: ./dashboards/subview-noswipe.yaml
+
+    subview-skip:
+      mode: yaml
+      title: Subview skip
+      icon: mdi:subdirectory-arrow-right
+      show_in_sidebar: true
+      filename: ./dashboards/subview-skip.yaml
 
     two-maps:
       mode: yaml

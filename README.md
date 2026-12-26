@@ -1,14 +1,11 @@
 # Home Assistant Swipe Navigation
+**Swipe through Home Assistant Dashboard views**
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration) ![Total dowloads](https://img.shields.io/github/downloads/zanna-37/hass-swipe-navigation/total?label=Total%20downloads) ![Downloads latest](https://img.shields.io/github/downloads/zanna-37/hass-swipe-navigation/latest/total?sort=semver&label=Dowloads%20@latest)
-
-Swipe through Home Assistant Dashboard views on mobile.
+[![Last commit](https://img.shields.io/github/last-commit/LookedPath/hass-swipe-navigation)](https://github.com/LookedPath/hass-swipe-navigation/commits/main)
 
 ![preview](./example.gif)
 
-This repository has been forked from [maykar/lovelace-swipe-navigation](https://github.com/maykar/lovelace-swipe-navigation) to continue the development since the original project is currently unmaintained.
-
-💡 **Please uninstall [maykar/lovelace-swipe-navigation](https://github.com/maykar/lovelace-swipe-navigation) before proceeding, as it will conflict with this plugin.**
+This is [LookedPath’s fork](https://github.com/LookedPath/hass-swipe-navigation) of [Swipe Navigation by zanna-37](https://github.com/zanna-37/hass-swipe-navigation). It allows dashboard swipes to start on `vehicle-status-card`. Other swipe exceptions still apply.
 
 ## Features:
 * Animated swiping through Dashboard views
@@ -19,38 +16,36 @@ This repository has been forked from [maykar/lovelace-swipe-navigation](https://
 * Supports RTL languages
 * Correctly ignores swipes over certain elements (e.g. sliders or maps)
 
-## Installation:
-**Follow only one of these installation methods.**
+## Installation
 
-<details>
-  <summary><b>Installation and tracking with HACS (recommended):</b></summary>
+Load only one copy of Swipe Navigation. Remove any existing upstream installation before installing this fork.
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zanna-37&repository=hass-swipe-navigation&category=plugin)
+### HACS
 
-1. Open the badge above to jump straight to this repository in HACS.
-   Alternatively, open HACS from the Home Assistant sidebar and search for `Swipe Navigation`: the entry is listed as _Home Assistant Swipe Navigation_.
+1. In HACS, open the three-dot menu and select **Custom repositories**.
+2. Add `https://github.com/LookedPath/hass-swipe-navigation` as a **Dashboard** repository (called **Plugin** in older versions).
+3. Open **Home Assistant Swipe Navigation**, check that the repository owner is **LookedPath**, and download the release. Reload the browser when prompted.
 
-2. On the repository page, select _Download_ in the bottom right corner.
-   HACS adds the dashboard resource automatically; if your dashboards are in YAML mode, the dialog shows the resource entry to add by hand instead.
+If there is no release with the latest changes, build from source using the instructions below.
 
-3. Confirm when HACS asks to reload the browser.
-</details>
+### Manual installation
 
-<details>
-  <summary><b>Manual installation:</b></summary>
-  
-1. Copy [swipe-navigation.js](https://github.com/zanna-37/hass-swipe-navigation/releases/latest) from the latest release into `/www/hass-swipe-navigation/`
+Download `swipe-navigation.js` from [this fork’s releases](https://github.com/LookedPath/hass-swipe-navigation/releases). To build the current `main` branch instead, run these commands with Git, Node.js and npm installed.
 
-2. Add the resource in _Settings_ → _Dashboards_ → _More Options icon_ → _Resources_ → _Add resource_ → Set _URL_ as the path below → Set _Resource type_ as `JavaScript module`.
+```bash
+git clone https://github.com/LookedPath/hass-swipe-navigation.git
+cd hass-swipe-navigation
+./scripts/build.sh
+```
+
+Copy the downloaded file or `dist/swipe-navigation.js` to `/config/www/hass-swipe-navigation/swipe-navigation.js` on your Home Assistant server. Add it under **Settings → Dashboards → Resources** as a JavaScript module, or use this YAML resource entry.
 
 ```yaml
-# Increase the version number (`v=x.y.z`) at end of the URL after each update
-url: /local/hass-swipe-navigation/swipe-navigation.js?v=1.0.0
+url: /local/hass-swipe-navigation/swipe-navigation.js?v=1
 type: module
 ```
 
-3. Refresh the page, may need to clear cache.
-</details>
+Increment `v` after each manual update and refresh the browser.
 
 ## Config:
 **If you just want to use the default config values you don't need to add a config at all.**
@@ -63,6 +58,7 @@ If you want to modify the configuration, place it in the root of your dashboard 
 |--------------------|:-------:|:-------:|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | animate            | string  | `none`  | Swipe animations. Can be: `none`, `swipe`, `fade`, `flip`. The swipe animation should be considered experimental and depending on your setup may appear buggy.               |
 | animate_duration   | number  |  `200`  | Swipe animation's duration in milliseconds.                                                                                                                                  |
+| edge_margin        | number  |   `0`   | Width in pixels of a strip along the left and right screen edges where swipes are ignored, so edge gestures (e.g. swiping in to open the sidebar) keep working. `0` disables it. |
 | enable             | boolean | `true`  | Enable or disable the swipe navigation.                                                                                                                                      |
 | enable_mouse_swipe | boolean | `false` | Enable or disable the swipe navigation via mouse.                                                                                                                            |
 | enable_on_subviews | boolean | `true`  | Enables swipe navigation while on subviews. <br>⚠️ _Note the difference between this and `skip_subviews`, which skips over subviews while navigating **from** regular views._ |
@@ -95,15 +91,16 @@ views:
 
 If you need help, Mark Watt has an excellent video covering the configuration [in this youtube video](https://www.youtube.com/watch?v=03IPN9lBEfE&t=663s).
 
-## Contributions
-If you want to help, put a ⭐ to the repository and open issues or pull requests to contribute to the development.
+## Contributing
+
+Open [issues](https://github.com/LookedPath/hass-swipe-navigation/issues) or [pull requests](https://github.com/LookedPath/hass-swipe-navigation/pulls) here for changes specific to this fork.
 
 ### For developers
-Have a look to the [CONTRIBUTING](./CONTRIBUTING.md) file.
+Have a look at the [CONTRIBUTING](./CONTRIBUTING.md) file.
 
 ## Thank you
-Big thanks to:
+* [@zanna-37](https://github.com/zanna-37) maintains the upstream project.
 * [@maykar](https://github.com/maykar) The original author of this project.
 
 ## Star History
-[![Star History Chart](https://api.star-history.com/svg?repos=zanna-37/hass-swipe-navigation&type=Date)](https://star-history.com/#zanna-37/hass-swipe-navigation&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=LookedPath/hass-swipe-navigation&type=Date)](https://star-history.com/#LookedPath/hass-swipe-navigation&Date)
